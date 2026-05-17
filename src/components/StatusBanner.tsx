@@ -85,7 +85,6 @@ const styles = StyleSheet.create({
     fontSize: 34,
     fontWeight: '800',
     letterSpacing: -1,
-    fontVariant: ['tabular-nums'],
     marginBottom: 2,
   },
   subtext: {

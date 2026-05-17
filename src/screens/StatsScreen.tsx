@@ -1,5 +1,5 @@
 // src/screens/StatsScreen.tsx
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, Component } from 'react';
 import {
   View,
   Text,
@@ -20,6 +20,28 @@ import dayjs from 'dayjs';
 const SCREEN_WIDTH = Dimensions.get('window').width;
 
 type Tab = 'weekly' | 'monthly';
+
+// Catches react-native-svg / chart-kit crashes (e.g. font-weight lookup on iOS)
+// without taking down the whole screen.
+class ChartSafe extends Component<
+  { children: React.ReactNode },
+  { crashed: boolean }
+> {
+  state = { crashed: false };
+  static getDerivedStateFromError() { return { crashed: true }; }
+  render() {
+    if (this.state.crashed) {
+      return (
+        <Text style={{ color: '#888', fontSize: 13, textAlign: 'center', padding: 16 }}>
+          Chart unavailable — run{' '}
+          <Text style={{ fontWeight: '700' }}>npx expo install react-native-svg</Text>
+          {' '}to fix.
+        </Text>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 export const StatsScreen: React.FC = () => {
   const { logs } = useStore();
@@ -144,17 +166,19 @@ export const StatsScreen: React.FC = () => {
           <Text style={[styles.chartTitle, { color: colors.text }]}>
             {tab === 'weekly' ? 'Daily Hours (Last 7 Days)' : 'Monthly Hours (Last 6 Months)'}
           </Text>
-          <BarChart
-            data={tab === 'weekly' ? weeklyData : monthlyData}
-            width={SCREEN_WIDTH - Spacing.md * 2 - 32}
-            height={200}
-            chartConfig={chartConfig}
-            style={{ borderRadius: 8 }}
-            showValuesOnTopOfBars
-            yAxisLabel=""
-            yAxisSuffix="h"
-            fromZero
-          />
+          <ChartSafe>
+            <BarChart
+              data={tab === 'weekly' ? weeklyData : monthlyData}
+              width={SCREEN_WIDTH - Spacing.md * 2 - 32}
+              height={200}
+              chartConfig={chartConfig}
+              style={{ borderRadius: 8 }}
+              showValuesOnTopOfBars
+              yAxisLabel=""
+              yAxisSuffix="h"
+              fromZero
+            />
+          </ChartSafe>
         </View>
 
         {/* Day Distribution */}

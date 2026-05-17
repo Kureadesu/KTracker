@@ -10,6 +10,10 @@ import {
   TextInput,
   TouchableOpacity,
   Alert,
+  KeyboardAvoidingView,
+  Platform,
+  TouchableWithoutFeedback,
+  Keyboard,
 } from 'react-native';
 import { useStore } from '../store/useStore';
 import { useTheme } from '../hooks/useTheme';
@@ -73,7 +77,13 @@ export const SettingsScreen: React.FC = () => {
   };
 
   return (
-    <SafeAreaView style={[styles.safe, { backgroundColor: colors.bg }]}>
+    <KeyboardAvoidingView
+      style={styles.flex}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}
+    >
+      <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+        <SafeAreaView style={[styles.safe, { backgroundColor: colors.bg }]}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 48 }}>
 
         <View style={styles.header}>
@@ -227,6 +237,8 @@ export const SettingsScreen: React.FC = () => {
         </View>
       </ScrollView>
     </SafeAreaView>
+  </TouchableWithoutFeedback>
+</KeyboardAvoidingView>
   );
 };
 
@@ -324,6 +336,7 @@ const sectStyles = StyleSheet.create({
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
+  flex: { flex: 1 },
   header: { padding: Spacing.lg, paddingBottom: 0 },
   title: { fontSize: 26, fontWeight: '800', letterSpacing: -0.8 },
   section: {

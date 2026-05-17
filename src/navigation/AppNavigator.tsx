@@ -1,7 +1,11 @@
 // src/navigation/AppNavigator.tsx
 import React from 'react';
 import { View, Text, StyleSheet, Platform } from 'react-native';
-import { NavigationContainer } from '@react-navigation/native';
+import {
+  NavigationContainer,
+  DefaultTheme,
+  DarkTheme,
+} from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../hooks/useTheme';
@@ -20,20 +24,21 @@ export const AppNavigator: React.FC = () => {
 
   const isActive = activeShift.status !== 'idle';
 
+  const navTheme = {
+    ...(isDark ? DarkTheme : DefaultTheme),
+    colors: {
+      ...(isDark ? DarkTheme.colors : DefaultTheme.colors),
+      primary: colors.primary,
+      background: colors.bg,
+      card: colors.bgCard,
+      text: colors.text,
+      border: colors.border,
+      notification: colors.primary,
+    },
+  };
+
   return (
-    <NavigationContainer
-      theme={{
-        dark: isDark,
-        colors: {
-          primary: colors.primary,
-          background: colors.bg,
-          card: colors.bgCard,
-          text: colors.text,
-          border: colors.border,
-          notification: colors.primary,
-        },
-      }}
-    >
+    <NavigationContainer theme={navTheme}>
       <Tab.Navigator
         screenOptions={({ route }) => ({
           headerShown: true,
